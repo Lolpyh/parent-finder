@@ -14,3 +14,17 @@ PLAN.md
 CLAUDE.md
 CLAUDE.local.md
 .claude/
+
+# Python extras (from the GitHub Python template)
+*.py[cod]
+venv/
+env/
+.env
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+
+# Windows / editor clutter
+Thumbs.db
+desktop.ini
+.vscode/
