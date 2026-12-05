@@ -67,7 +67,7 @@
         rank: num(v.rank),
         score: num(v.rank_score),
         scen: num(v.scenario_id),
-        icon: num(v.icon_type),
+        icon: num(v.icon_type, null),   // 0-14 = position in the game's icon grid, null = missing
         memo: typeof v.memo === "string" ? v.memo : "",
         wins: num(v.wins),
         g1: saddles.filter((s) => g1.has(s)).length,

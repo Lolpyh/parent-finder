@@ -98,6 +98,12 @@
     btn($("#top"), "Reset filters").click();
     check("reset", count(), 244);
 
+    // Favourite icons: game values 0-14 map to images 0.png-14.png, shown as #1-#15
+    const favChips = $$("#panel-gen .favchip");
+    check("fav chips: one per icon in use", favChips.length, new Set(window.UMA_TEST_RAW.map((v) => v.icon_type)).size);
+    check("fav chip for value 0 uses 0.png", favChips[0].querySelector("img").getAttribute("src").endsWith("img/fav/0.png"), true);
+    check("fav chip title counts from 1", favChips[0].title, "Favourite icon #1");
+
     // Inheritance white required via combobox
     btn($("#panel-inh"), "Add White Factor").click();
     let inp = $("#panel-inh .kind.white .rule input[type=text]");

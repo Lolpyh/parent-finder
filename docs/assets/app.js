@@ -282,16 +282,19 @@
     return h("span", { class: "avatar fb " + (cls || ""), title: name, style: Object.assign({ fontSize: Math.round(size * 0.36) + "px" }, st) }, initials(name || "?"));
   }
 
+  // Favourite icons: the game stores 0-14 (position in its icon grid). Shown to people as #1-#15.
+  const favNo = (id) => "#" + (id + 1);
+
   function favIcon(id, size) {
-    if (!id) return h("span", { class: "fav none", style: { width: size + "px", height: size + "px" } }, "–");
+    if (id == null) return h("span", { class: "fav none", style: { width: size + "px", height: size + "px" } }, "–");
     if (imgFav.has(id)) {
-      return h("img", { class: "fav", src: ASSET_BASE + "img/fav/" + id + ".png", alt: "icon " + id, style: { width: size + "px", height: size + "px" } });
+      return h("img", { class: "fav", src: ASSET_BASE + "img/fav/" + id + ".png", alt: "icon " + favNo(id), style: { width: size + "px", height: size + "px" } });
     }
-    return h("span", { class: "fav none", style: { width: size + "px", height: size + "px" } }, "#" + id);
+    return h("span", { class: "fav none", style: { width: size + "px", height: size + "px" } }, favNo(id));
   }
 
   function favLabel(id) {
-    return id ? (iconNames[id] || "") : "No icon";
+    return id == null ? "No icon" : (iconNames[id] || "");
   }
 
   // ================================================================ widgets
@@ -790,12 +793,12 @@
   function generalPanel() {
     const gen = state.filters.gen;
     const scenCounts = {};
-    const iconCounts = {};
+    const iconCounts = new Map();   // a Map, not an object: "no icon" is null and must stay null
     for (const v of db.vets) {
       scenCounts[v.raw.scen] = (scenCounts[v.raw.scen] || 0) + 1;
-      iconCounts[v.raw.icon] = (iconCounts[v.raw.icon] || 0) + 1;
+      iconCounts.set(v.raw.icon, (iconCounts.get(v.raw.icon) || 0) + 1);
     }
-    const iconIds = Object.keys(iconCounts).map(Number).sort((a, b) => a - b);
+    const iconIds = [...iconCounts.keys()].sort((a, b) => (a ?? -1) - (b ?? -1));
     const scenIds = Object.keys(scenCounts).map(Number).sort((a, b) => a - b);
 
     return h("div", { class: "panel", id: "panel-gen" },
@@ -811,8 +814,8 @@
           class: "ghost small", style: { marginLeft: "6px" }, title: "Give the icons your own names (optional)",
           onclick: () => {
             for (const id of iconIds) {
-              if (!id) continue;
-              const nv = prompt("Name for favourite icon #" + id + " (empty = icon only):", iconNames[id] || "");
+              if (id == null) continue;
+              const nv = prompt("Name for favourite icon " + favNo(id) + " (empty = icon only):", iconNames[id] || "");
               if (nv === null) break;
               if (nv.trim()) iconNames[id] = nv.trim(); else delete iconNames[id];
             }
@@ -824,9 +827,9 @@
       h("div", { class: "chips" },
         iconIds.map((id) => h("button", {
           class: "chip-btn favchip" + (gen.icons.includes(id) ? " on" : ""),
-          title: id ? "Favourite icon #" + id + (iconNames[id] ? ": " + iconNames[id] : "") : "Veterans without an icon",
+          title: id != null ? "Favourite icon " + favNo(id) + (iconNames[id] ? ": " + iconNames[id] : "") : "Veterans without an icon",
           onclick: () => { toggleIn(gen.icons, id); changed(true); },
-        }, favIcon(id, 22), favLabel(id) ? h("span", null, favLabel(id)) : null, h("span", { class: "ct" }, iconCounts[id])))),
+        }, favIcon(id, 22), favLabel(id) ? h("span", null, favLabel(id)) : null, h("span", { class: "ct" }, iconCounts.get(id))))),
 
       h("div", { class: "subhead" }, "Minimums"),
       h("div", { class: "grid2" },
@@ -951,7 +954,7 @@
           APT_KEYS.map((k) => h("span", { class: "k" }, k)),
           r.apt.map(aptCell)),
         h("div", { class: "notes" },
-          r.icon ? h("span", { class: "icon-label", title: "Favourite icon #" + r.icon }, favIcon(r.icon, 22), iconNames[r.icon] || null) : null,
+          r.icon != null ? h("span", { class: "icon-label", title: "Favourite icon " + favNo(r.icon) }, favIcon(r.icon, 22), iconNames[r.icon] || null) : null,
           r.memo ? h("div", { class: "memo" }, "✎ " + r.memo) : null),
         h("div", { class: "spacer" }),
         prefSum),
