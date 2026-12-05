@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parent Finder preview (test data)</title>
+<link rel="stylesheet" href="../docs/assets/style.css">
+<script>
+  // Screenshot page: the real page with tests/fixture.js preloaded, own storage, own asset path.
+  window.UMA_STORAGE_PREFIX = "umaFinder.preview.";
+  window.UMA_ASSET_BASE = "../docs/assets/";
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="top"></header>
+  <div class="section-title" id="chars-toggle"><span class="chev">▾</span> Include / exclude umas <span class="cnt"></span></div>
+  <div id="chars"></div>
+  <div class="section-title" id="filters-toggle"><span class="chev">▾</span> Property filters</div>
+  <div class="filters" id="filters"></div>
+  <div id="results"></div>
+</div>
+<div id="modal-root"></div>
+<script src="../docs/assets/master.js"></script>
+<script src="../docs/assets/img/index.js"></script>
+<script src="../docs/assets/engine.js"></script>
+<script src="../docs/assets/loader.js"></script>
+<script src="fixture.js"></script>
+<script src="../docs/assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engine tests</title>
+</head>
+<body>
+<pre id="out">running</pre>
+<script src="../docs/assets/master.js"></script>
+<script src="../docs/assets/engine.js"></script>
+<script src="../docs/assets/loader.js"></script>
+<script src="fixture.js"></script>
+<script>
+(function () {
+  const E = UmaEngine;
+  const lines = [];
+  let fails = 0;
+  function check(name, got, want) {
+    const ok = JSON.stringify(got) === JSON.stringify(want);
+    if (!ok) fails++;
+    lines.push((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  got=" + JSON.stringify(got) + " want=" + JSON.stringify(want)));
+  }
+
+  // ---- synthetic data: groups 1 Speed, 2 Stamina (blue), 24 End Closer (pink), 2000 skill
+  const synth = {
+    groups: { 1: { n: "Speed", t: 1 }, 2: { n: "Stamina", t: 1 }, 24: { n: "End Closer", t: 2 }, 2000: { n: "Skill X", t: 4, sk: 9 }, 2001: { n: "Skill Y", t: 4, sk: 10 } },
+    factors: { 101: [1, 1], 103: [1, 3], 202: [2, 2], 203: [2, 3], 2401: [24, 1], 2402: [24, 2], 200001: [2000, 1], 200003: [2000, 3], 200101: [2001, 1] },
+    cards: { 1: { o: "", c: 1 }, 2: { o: "", c: 2 } },
+    charas: { 1: "A", 2: "B" },
+  };
+  const synthVets = [
+      // id 1: main Speed3 EC2 SkillX3, parents Stamina3 / Speed1
+      { id: 1, card: 1, st: [1, 1, 1, 1, 1], rank: 1, score: 100, scen: 1, icon: 2, memo: "gp end", wins: 5, g1: 1, created: "a",
+        f: [[103, 2402, 200003], [203], [101]], p: [2, 2], sk: [] },
+      // id 2: main Stamina2 EC1, parents Stamina3 SkillX1 / SkillY1
+      { id: 2, card: 2, st: [2, 2, 2, 2, 2], rank: 1, score: 200, scen: 2, icon: 0, memo: "", wins: 1, g1: 0, created: "b",
+        f: [[202, 2401], [203, 200001], [200101]], p: [1, 1], sk: [] },
+      // id 3: main Speed1, no parents' sparks
+      { id: 3, card: 1, st: [3, 3, 3, 3, 3], rank: 1, score: 300, scen: 1, icon: 2, memo: "", wins: 9, g1: 3, created: "c",
+        f: [[101], [], []], p: [0, 0], sk: [] },
+  ];
+  const db = E.prepare(synth, synthVets);
+  const ids = (f) => E.evaluate(db, f).map((x) => x.v.id);
+  // Most checks below were written for rank score order.
+  const F = () => { const f = E.defaultFilters(); f.sort.key = "score"; return f; };
+
+  check("default sort G1 desc", ids(E.defaultFilters()), [3, 1, 2]);
+  const byScore = F;
+  check("sort by score desc", ids(byScore()), [3, 2, 1]);
+
+  let f = F();
+  f.inh.blue.push({ g: 1, min: 4, max: 9 });                   // inh Speed 4+: only vet 1 (3+1)
+  check("inh speed >=4", ids(f), [1]);
+
+  f = F();
+  f.main.blue.push({ g: 1, min: 3, max: 3 });
+  check("main speed exactly 3", ids(f), [1]);
+
+  f = F();
+  f.inh.blue.push({ g: 2, min: 5, max: 9 });                   // stamina 5: vet 2 (2+3)
+  check("inh stamina >=5", ids(f), [2]);
+
+  f = F();
+  f.inh.blue.push({ g: 1, min: 4, max: 9 }, { g: 2, min: 5, max: 9, op: "or" });
+  check("A or B", ids(f), [2, 1]);
+
+  f = F();
+  f.inh.blue.push({ g: 1, min: 4, max: 9 }, { g: 2, min: 5, max: 9, op: "and" });
+  check("A and B (none)", ids(f), []);
+
+  f = F();
+  // (speed>=4 or stamina>=5) and (speed>=1)  -> 1, 2? vet2 has no speed -> only 1
+  f.inh.blue.push({ g: 1, min: 4, max: 9 }, { g: 2, min: 5, max: 9, op: "or" }, { g: 1, min: 1, max: 9, op: "and" });
+  check("(A or B) and C", ids(f), [1]);
+
+  f = F();
+  f.inh.blue.push({ g: "any", min: 5, max: 9 });               // any blue sum >=5: vet2 stamina 5
+  check("any blue >=5", ids(f), [2]);
+
+  f = F();
+  f.inh.pink.push({ g: 24, min: 1, max: 9 });
+  check("pink end closer", ids(f), [2, 1]);
+
+  f = F();
+  f.inh.white.push({ g: 2000, min: 1 });
+  check("white required inh", ids(f), [2, 1]);
+  f = F();
+  f.main.white.push({ g: 2000, min: 1 });
+  check("white required main", ids(f), [1]);
+
+  f = byScore();
+  f.inh.pref.push({ g: 2001, p: 0 }, { g: 2000, p: 0 });
+  check("pref count beats score", ids(f), [2, 1, 3]);
+
+  f = byScore();
+  f.inh.pref.push({ g: 2001, p: 1 }, { g: 2000, p: 0 });
+  f.sort.starTiebreak = true;
+  // P0 skill X: vet1 3 stars, vet2 1 star -> both count 1; P1 skill Y: vet2 -> vet2 first
+  check("priority vector", ids(f), [2, 1, 3]);
+
+  f = byScore();
+  f.inh.pref.push({ g: 2000, p: 0 });
+  f.sort.starTiebreak = true;
+  check("star tiebreak", ids(f), [1, 2, 3]);
+  f.sort.starTiebreak = false;
+  check("no star tiebreak -> score", ids(f), [2, 1, 3]);
+
+  check("tiebreak off by default", E.defaultFilters().sort.starTiebreak, false);
+  f = byScore();
+  f.gen.icons = [2];
+  check("icon filter", ids(f), [3, 1]);
+  f = F();
+  f.gen.text = "gp";
+  check("memo search", ids(f), [1]);
+  f = F();
+  f.gen.charsOut = [1];
+  check("exclude chara", ids(f), [2]);
+  f = F();
+  f.gen.gpIn = [1];                       // vet 2's parents are chara 1
+  check("great parent include", ids(f), [2]);
+  f = F();
+  f.gen.gpOut = [2];                      // vet 1's parents are chara 2; vet 3 has none
+  check("great parent exclude", ids(f), [3, 2]);
+  f = F();
+  f.sort = { key: "wins", dir: "asc", starTiebreak: true };
+  check("sort wins asc", ids(f), [2, 1, 3]);
+  f = byScore();
+  f.gen.tot.blue = 5;
+  check("inh blue total >=5", ids(f), [2, 1]);   // vet1: 3+3+1, vet2: 2+3
+  f.gen.tot.blue = 6;
+  check("inh blue total >=6", ids(f), [1]);
+
+  // ---- loader
+  let threw = "";
+  try { UmaLoader.parseVeterans({ foo: 1 }, UMA_MASTER); } catch (e) { threw = e.message; }
+  check("loader rejects non-dump", threw.startsWith("This file has no veterans"), true);
+  const wrapped = UmaLoader.parseVeterans({ data: { list: window.UMA_TEST_RAW.slice(0, 3) } }, UMA_MASTER);
+  check("loader finds nested list", wrapped.veterans.length, 3);
+  const broken = window.UMA_TEST_RAW.slice(0, 2).concat([{ trained_chara_id: 1, card_id: 999999 }, "junk"]);
+  const pb = UmaLoader.parseVeterans(broken, UMA_MASTER);
+  check("loader tolerates broken entries", pb.veterans.length, 3);
+  check("loader warns", pb.warnings.length >= 2, true);
+
+  // ---- real data: counts to be compared against Python (see tests output JSON)
+  const real = E.prepare(UMA_MASTER, UmaLoader.parseVeterans(window.UMA_TEST_RAW, UMA_MASTER).veterans);
+  const R = {};
+  const cnt = (f) => E.evaluate(real, f).length;
+  R.all = cnt(F());
+  f = F(); f.inh.blue.push({ g: 2, min: 6, max: 9 }); R.inhStamina6 = cnt(f);
+  f = F(); f.main.pink.push({ g: 24, min: 2, max: 3 }); R.mainEnd2 = cnt(f);
+  f = F(); f.inh.pink.push({ g: 24, min: 4, max: 9 }); f.inh.blue.push({ g: 3, min: 3, max: 9 }); R.inhEnd4Power3 = cnt(f);
+  f = F(); f.inh.blue.push({ g: "any", min: 7, max: 9 }); R.inhAnyBlue7 = cnt(f);
+  const out = { fails, R };
+  lines.push("RESULT " + JSON.stringify(out));
+  document.getElementById("out").textContent = lines.join("\n");
+})();
+</script>
+</body>
+</html>

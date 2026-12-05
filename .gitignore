@@ -1,0 +1,16 @@
+# Personal data: never publish
+trained_chara_data.json
+tests/fixture.js
+*.mdb
+
+# Local build output and tooling
+dist/
+.venv/
+__pycache__/
+*.pyc
+
+# Private notes and Claude Code files
+PLAN.md
+CLAUDE.md
+CLAUDE.local.md
+.claude/
