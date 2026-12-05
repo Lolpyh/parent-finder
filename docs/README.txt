@@ -5,6 +5,13 @@ Search your own Umamusume veterans by sparks: blue and pink star ranges,
 required white sparks, a preferred-skills list that sorts the best matches
 first, and separate filters for the main parent and its parents.
 
+WHY THIS EXISTS
+I wanted to search my own veterans with the same kind of filters that
+uma.moe offers for its global database search. The filters on uma.moe's
+veteran page are not as flexible, so this page was made to fill the gap.
+If uma.moe one day adds the same search tools for your own veterans, this
+project is no longer needed.
+
 HOW TO USE
 1. Unzip this folder anywhere.
 2. Open index.html (double-click; Chrome, Edge or Firefox).

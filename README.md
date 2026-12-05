@@ -5,6 +5,13 @@ required white sparks, and a preferred-skills list that sorts the best matches f
 Separate filters for the veteran itself (main parent) and for the veteran plus its
 two parents (inheritance).
 
+## Why this exists
+
+I wanted to search my own veterans with the same kind of filters that uma.moe offers
+for its global database search. The filters on uma.moe's veteran page are not as
+flexible, so this page was made to fill the gap. If uma.moe one day adds the same
+search tools for your own veterans, this project is no longer needed.
+
 **Open the page:** https://lolpyh.github.io/parent-finder/
 
 ## How to use

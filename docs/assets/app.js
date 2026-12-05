@@ -100,15 +100,33 @@
   const EFFECT_TAGS = [401, 403, 402, 406, 404, 405, 407];
   const PINK_ORDER = [11, 12, 31, 32, 33, 34, 21, 22, 23, 24];
 
-  // Skill sets: default = every white skill spark with the tag; the user can customise each.
+  // Skill sets. Default = the white skill sparks with the set's tag, then:
+  // 1. drop recovery (402) and debuff (406) skills, unless they also give speed (401) or acceleration (403)
+  // 2. drop the set's `remove` list, 3. add SET_COMMON_ADD and the set's `add` list.
+  // `keep` overrides step 1. Numbers are spark group ids (stable across game updates, names are not).
+  // The user can customise each set; "Reset to default" comes back here.
+  const SET_COMMON_ADD = [
+    20033, // Corner Adept ○
+    20036, // Straightaway Adept
+    20161, // Tail Held High
+    20166, // Playtime's Over!
+    20165, // Slipstream
+    21009, 21015, // Racing Spirit: Stamina, Stamina +
+    21010, 21016, // Racing Spirit: Power, Power +
+  ];
   const SET_DEFS = [
-    { key: "front", label: "Front Runner", tag: 101 },
-    { key: "pace", label: "Pace Chaser", tag: 102 },
-    { key: "late", label: "Late Surger", tag: 103 },
-    { key: "end", label: "End Closer", tag: 104 },
-    { key: "sprint", label: "Sprint", tag: 201 },
-    { key: "mile", label: "Mile", tag: 202 },
-    { key: "medium", label: "Medium", tag: 203 },
+    { key: "front", label: "Front Runner", tag: 101,
+      add: [20160 /* Groundwork */, 20045 /* Prudent Positioning */, 21005 /* Ignited Spirit WIT */, 21025 /* Ignited Spirit: Wit + */] },
+    { key: "pace", label: "Pace Chaser", tag: 102,
+      remove: [20134 /* Straight Descent */, 20153 /* Pace Chaser Savvy ○ */, 20241 /* Aspire */, 20136 /* Tactical Tweak */] },
+    { key: "late", label: "Late Surger", tag: 103,
+      remove: [20154 /* Late Surger Savvy ○ */, 20140 /* Fighter */] },
+    { key: "end", label: "End Closer", tag: 104,
+      remove: [20155 /* End Closer Savvy ○ */, 20147 /* I Can See Right Through You */, 20150 /* Strategist */] },
+    { key: "sprint", label: "Sprint", tag: 201, remove: [20066 /* Wait-and-See */] },
+    { key: "mile", label: "Mile", tag: 202, keep: [20108 /* Speed Eater */] },
+    { key: "medium", label: "Medium", tag: 203,
+      remove: [20113 /* Thunderbolt Step */, 20112 /* Hawkeye */] },
     { key: "long", label: "Long", tag: 204 },
     { key: "dirt", label: "Dirt", tag: 502 },
   ];
@@ -225,8 +243,25 @@
 
   function getSet(key) {
     if (Array.isArray(customSets[key])) return customSets[key];
+    return defaultSet(key);
+  }
+
+  function defaultSet(key) {
     const d = setDef(key);
-    return skillGroupsAll.filter((g) => tagsOf(g).includes(d.tag)).map((g) => g.id);
+    const keep = new Set(d.keep || []), remove = new Set(d.remove || []);
+    const wanted = (g) => {
+      const t = tagsOf(g);
+      if (!t.includes(d.tag) || remove.has(g.id)) return false;
+      if (keep.has(g.id)) return true;
+      const weak = t.includes(402) || t.includes(406);   // recovery / debuff
+      return !weak || t.includes(401) || t.includes(403);
+    };
+    const ids = skillGroupsAll.filter(wanted).map((g) => g.id);
+    const known = new Set(skillGroupsAll.map((g) => g.id));
+    for (const id of SET_COMMON_ADD.concat(d.add || [])) {
+      if (known.has(id) && !ids.includes(id)) ids.push(id);
+    }
+    return ids;
   }
 
   // ================================================================ images

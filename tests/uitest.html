@@ -163,7 +163,15 @@
     check("reset clears GP", count(), 244);
 
     // Skill set button adds the owned skills of the set
-    const endSet = Object.entries(D.groups).filter(([id, g]) => g.t === 4 && g.sk && MS.skills[g.sk] && MS.skills[g.sk].tags.includes(104)).map(([id]) => +id);
+    // Default End Closer set, written out independently of app.js: tag 104, minus pure
+    // recovery/debuff, minus the end set's removals, plus the common additions.
+    const tagsOfId = (id) => { const g = D.groups[id]; return g && g.t === 4 && g.sk && MS.skills[g.sk] ? MS.skills[g.sk].tags : []; };
+    const endSet = Object.keys(D.groups).map(Number).filter((id) => {
+      const tg = tagsOfId(id);
+      if (!tg.includes(104) || [20155, 20147, 20150].includes(id)) return false;
+      return !(tg.includes(402) || tg.includes(406)) || tg.includes(401) || tg.includes(403);
+    });
+    for (const id of [20033, 20036, 20161, 20166, 20165, 21009, 21015, 21010, 21016]) if (!endSet.includes(id)) endSet.push(id);
     btn($("#panel-main .setrow"), "End Closer").click();
     check("set button -> main pref", $$("#panel-main .pref-row").length, endSet.filter((g) => ownedMain.has(g)).length);
 
