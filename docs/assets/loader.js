@@ -67,7 +67,9 @@
         rank: num(v.rank),
         score: num(v.rank_score),
         scen: num(v.scenario_id),
-        icon: num(v.icon_type, null),   // 0-14 = position in the game's icon grid, null = missing
+        // 0-14 = position in the game's icon grid. The icon is the lock: an unlocked veteran
+        // has none, and its icon_type is a leftover 0 (would show as the first icon, carrot).
+        icon: v.is_locked === 0 ? null : num(v.icon_type, null),
         memo: typeof v.memo === "string" ? v.memo : "",
         wins: num(v.wins),
         g1: saddles.filter((s) => g1.has(s)).length,

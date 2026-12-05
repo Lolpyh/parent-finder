@@ -99,10 +99,13 @@
     check("reset", count(), 244);
 
     // Favourite icons: game values 0-14 map to images 0.png-14.png, shown as #1-#15
+    // (an unlocked veteran has no icon)
     const favChips = $$("#panel-gen .favchip");
-    check("fav chips: one per icon in use", favChips.length, new Set(window.UMA_TEST_RAW.map((v) => v.icon_type)).size);
-    check("fav chip for value 0 uses 0.png", favChips[0].querySelector("img").getAttribute("src").endsWith("img/fav/0.png"), true);
-    check("fav chip title counts from 1", favChips[0].title, "Favourite icon #1");
+    check("fav chips: one per icon in use", favChips.length,
+      new Set(window.UMA_TEST_RAW.map((v) => (v.is_locked === 0 ? null : v.icon_type))).size);
+    check("first fav chip = no icon", favChips[0].title, "Veterans without an icon");
+    const club = favChips.find((c) => c.title.startsWith("Favourite icon #9"));
+    check("fav value 8 (#9) uses 8.png", !!club && club.querySelector("img").getAttribute("src").endsWith("img/fav/8.png"), true);
 
     // Inheritance white required via combobox
     btn($("#panel-inh"), "Add White Factor").click();

@@ -141,8 +141,11 @@
   check("loader tolerates broken entries", pb.veterans.length, 3);
   check("loader warns", pb.warnings.length >= 2, true);
   check("loader: missing icon -> null", pb.veterans[2].icon, null);
-  const zeroIcon = UmaLoader.parseVeterans([window.UMA_TEST_RAW.find((v) => v.icon_type === 0)], UMA_MASTER);
-  check("loader: icon 0 kept (first icon in the game grid)", zeroIcon.veterans[0].icon, 0);
+  const base = window.UMA_TEST_RAW[0];
+  const iconOf = (patch) => UmaLoader.parseVeterans([Object.assign({}, base, patch)], UMA_MASTER).veterans[0].icon;
+  check("loader: locked, icon 0 = carrot", iconOf({ is_locked: 1, icon_type: 0 }), 0);
+  check("loader: locked, icon 8 kept", iconOf({ is_locked: 1, icon_type: 8 }), 8);
+  check("loader: unlocked = no icon", iconOf({ is_locked: 0, icon_type: 0 }), null);
 
   // ---- real data: counts to be compared against Python (see tests output JSON)
   const real = E.prepare(UMA_MASTER, UmaLoader.parseVeterans(window.UMA_TEST_RAW, UMA_MASTER).veterans);
