@@ -1,0 +1,14 @@
+/* The test result box on the test pages, on top of the page being tested. */
+#test-output {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 999;
+  max-width: 50%;
+  max-height: 100vh;
+  overflow: auto;
+  margin: 0;
+  padding: 8px;
+  background: #000000;
+  color: #00ff00;
+}

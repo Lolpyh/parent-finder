@@ -28,21 +28,43 @@ veterans change, load a new export with **Load JSON...**.
 Your data stays on your computer. The page is static: it has no server and uploads
 nothing.
 
-Offline use: download the repository (Code → Download ZIP) and open `docs/index.html`.
-
+Offline use: download the repository (Code → Download ZIP), run `python tools/serve.py`
 ## For the maintainer
+
+Plain HTML, CSS and JavaScript modules, no build step. Python is only used for
+the maintenance tools.
 
 | Path | What |
 |---|---|
 | `docs/` | The page itself, served by GitHub Pages (branch `main`, folder `/docs`) |
-| `docs/assets/master.js` | Game names and spark/skill tables, generated from the game's `master.mdb` |
-| `tools/build_master.py` | `master.mdb` → `master.js` (needs the game installed) |
-| `tools/fetch_images.py` | Character icons from GameTora into `docs/assets/img/chara/` |
-| `tools/stamp_versions.py` | Adds `?v=<hash>` to asset links so browsers fetch updated files |
-| `tools/run_tests.py` | Headless browser tests (needs your own `tests/fixture.js`, not in the repo) |
-| `tools/package.py` | Optional zip of `docs/` into `dist/` |
+| `docs/index.html` | Page layout; its import map is filled in by `stamp_versions.py` |
+| `docs/css/style.css` | All styles; colours and sizes as variables at the top |
+| `docs/js/main.js`, `app.js` | Entry point and start-up |
+| `docs/js/data/` | Reading the veteran file and the game data; `data/generated/` is written by the tools, never edited by hand |
+| `docs/js/search/` | Filters, sorting and skill sets, without any page drawing |
+| `docs/js/saving/` | Saving in the browser, settings files and loading the veteran file |
+| `docs/js/page/` | One module per part of the page (header, filter panels, results, cards, skill browser) |
+| `docs/js/widgets/`, `docs/js/shared/` | Small reusable pieces: star slider, search list, pictures; DOM and general helpers |
+| `docs/img/` | Character pictures (`characters/`) and favourite icons (`favourite-icons/`) |
+| `tools/build_master.py` | `master.mdb` → `docs/js/data/generated/game-data.js` (needs the game installed) |
+| `tools/fetch_images.py` | Character pictures from GameTora into `docs/img/characters/` |
+| `tools/stamp_versions.py` | Adds `?v=<hash>` versions to `index.html` so browsers fetch updated files |
+| `tools/serve.py` | Local web server for trying the page and the test pages |
+| `tools/run_tests.py` | Headless browser tests (needs your own `tests/fixture.js`, not in the repo; make it with `tests/make_fixture.py`) |
+| `tests/preview.html` | The page with your own veterans, for screenshots (`#demo`, `#skills`...) |
 
 After a game update with new characters or skills:
+
+```
+python tools/build_master.py
+python tools/fetch_images.py
+python tools/run_tests.py
+```
+
+After any change to the page, run `python tools/stamp_versions.py` (the tests check it).
+Then commit and push: GitHub Pages republishes in about a minute.
+
+lls:
 
 ```
 python tools/build_master.py

@@ -1,0 +1,1663 @@
+/*
+ * Parent Finder styles.
+ *
+ * Sections, in page order:
+ *   settings, basics, buttons and inputs, small shared pieces,
+ *   page header, section toggles, character filter, filter panels,
+ *   rule rows, star range slider, search dropdown, preferred list,
+ *   general criteria, results toolbar, veteran cards, spark rows,
+ *   character pictures and icons, welcome screen, skill browser window,
+ *   footer, script errors.
+ */
+
+/* ------------------------------------------------------------ settings */
+
+:root {
+  /* page colours */
+  --color-page: #0e1014;
+  --color-panel: #161920;
+  --color-panel-raised: #1c2029;
+  --color-border: #272c37;
+  --color-border-strong: #343a48;
+  --color-text: #dde1e8;
+  --color-text-muted: #8b93a5;
+  --color-text-dim: #5f6778;
+  --color-accent: #3ea6f2;
+  --color-danger: #e5484d;
+  --color-include: #48c06a;
+  --color-error-text: #ff8a8a;
+  --color-error-background: #5a1d1d;
+
+  /* chosen buttons, highlighted list rows */
+  --color-selected-background: #1d3b57;
+  --color-selected-text: #ffffff;
+  --color-selected-count: #bbccdd;
+  --color-hover-row: #24344a;
+  --color-selected-family-member: #18283a;
+  --color-hint-background: #121a26;
+  --color-faint-background: #ffffff08;
+  --color-avatar-background: #2a3040;
+
+  /* spark colours */
+  --color-blue-spark: #3ea6f2;
+  --color-pink-spark: #f0508c;
+  --color-green-spark: #48c06a;
+  --color-white-spark: #c6cbd5;
+  --color-race-spark: #8f97a8;
+  --color-scenario-spark: #b49cff;
+  --color-plain-spark-border: #59606f;
+  --color-blue-spark-border: #3ea6f255;
+  --color-pink-spark-border: #f0508c55;
+  --color-green-spark-border: #48c06a55;
+  --color-scenario-spark-border: #b49cff55;
+
+  /* gold marks the sparks your filters asked for */
+  --color-match: #f5c518;
+  --color-match-glow: #f5c51833;
+  --color-main-parent-stars: #ffb347;
+  --color-custom-set: #ffc56b;
+  --color-custom-set-border: #ffc56b88;
+  --color-memo: #ffc56b;
+  --color-style-tag: #ffc56b;
+  --color-style-tag-border: #ffc56b44;
+  --color-distance-tag: #7fd1ff;
+  --color-distance-tag-border: #7fd1ff44;
+
+  /* aptitude letters */
+  --color-aptitude-s: #ffd84a;
+  --color-aptitude-a: #ff9e4a;
+  --color-aptitude-b: #ff6fae;
+  --color-aptitude-c: #6fe08f;
+  --color-aptitude-d: #5ec8ff;
+
+  /* text sizes */
+  --text-size-page: 14px;
+  --text-size-tiny: 9px;
+  --text-size-extra-small: 10px;
+  --text-size-small: 11px;
+  --text-size-label: 12px;
+  --text-size-body: 13px;
+  --text-size-large: 16px;
+  --text-size-dialog-title: 17px;
+  --text-size-page-title: 20px;
+  --text-size-results-title: 22px;
+
+  /* spacing and corners */
+  --space-tiny: 2px;
+  --space-extra-small: 4px;
+  --space-small: 6px;
+  --space-medium: 8px;
+  --space-large: 12px;
+  --space-extra-large: 18px;
+  --corner-small: 4px;
+  --corner: 6px;
+  --corner-panel: 8px;
+  --corner-card: 10px;
+  --corner-large: 12px;
+  --corner-chip: 14px;
+  --page-max-width: 1800px;
+
+  /* pictures */
+  --avatar-small: 24px;
+  --avatar-medium: 34px;
+  --avatar-large: 56px;
+  --favourite-icon-size: 22px;
+}
+
+/* ------------------------------------------------------------ basics */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font-size: var(--text-size-page);
+}
+
+.page {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: var(--space-large) var(--space-extra-large) 60px;
+}
+
+/* A file dragged over the page: show where it can be dropped. */
+.file-dragged-over .page {
+  outline: 3px dashed var(--color-accent);
+  outline-offset: -6px;
+}
+
+code {
+  color: var(--color-text);
+}
+
+/* ------------------------------------------------------------ buttons and inputs */
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: var(--color-panel-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--corner);
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--color-accent);
+}
+
+button.primary,
+button.selected {
+  background: var(--color-selected-background);
+  border-color: var(--color-accent);
+  color: var(--color-selected-text);
+}
+
+/* A button that only shows its text until hovered. */
+button.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-muted);
+}
+
+button.quiet:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+button.danger {
+  color: var(--color-danger);
+}
+
+button.small {
+  padding: var(--space-tiny) var(--space-medium);
+  font-size: var(--text-size-label);
+}
+
+button.large-button {
+  font-size: var(--text-size-large);
+  padding: 10px 22px;
+  margin-top: var(--space-medium);
+}
+
+input[type="text"],
+input[type="number"],
+input[type="search"],
+select {
+  background: var(--color-page);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--corner);
+  padding: 5px var(--space-medium);
+  min-width: 0;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+input[type="number"] {
+  width: 100%;
+}
+
+.checkbox-label {
+  display: flex;
+  gap: var(--space-small);
+  align-items: center;
+  font-size: var(--text-size-label);
+  white-space: nowrap;
+}
+
+/* A row of buttons joined into one, where one is chosen. */
+.button-group {
+  display: inline-flex;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--corner);
+  overflow: hidden;
+}
+
+.button-group button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--text-size-label);
+  padding: 5px 10px;
+}
+
+.button-group button.selected {
+  background: var(--color-selected-background);
+  color: var(--color-selected-text);
+}
+
+/* ------------------------------------------------------------ small shared pieces */
+
+/* Pushes the items after it to the right end of a flex row. */
+.push-right {
+  flex: 1;
+}
+
+.hint-text {
+  font-weight: 400;
+  color: var(--color-text-dim);
+  font-size: var(--text-size-small);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-extra-small);
+}
+
+/* A rounded on/off button, e.g. a training scenario. */
+.toggle-chip {
+  font-size: var(--text-size-label);
+  padding: 3px var(--space-medium);
+  border-radius: var(--corner-chip);
+}
+
+.chip-count {
+  color: var(--color-text-dim);
+  margin-left: var(--space-extra-small);
+  font-size: var(--text-size-small);
+}
+
+.selected .chip-count {
+  color: var(--color-selected-count);
+}
+
+.skill-tag {
+  display: inline-block;
+  font-size: var(--text-size-extra-small);
+  padding: 0 5px;
+  margin-right: var(--space-tiny);
+  border-radius: 3px;
+  background: #ffffff10;
+  color: var(--color-text-muted);
+  border: 1px solid #ffffff14;
+  white-space: nowrap;
+}
+
+.skill-tag-style {
+  color: var(--color-style-tag);
+  border-color: var(--color-style-tag-border);
+}
+
+.skill-tag-distance {
+  color: var(--color-distance-tag);
+  border-color: var(--color-distance-tag-border);
+}
+
+/* The small coloured dot in front of a spark name in search lists. */
+.spark-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--color-white-spark);
+}
+
+.spark-dot-blue {
+  background: var(--color-blue-spark);
+}
+
+.spark-dot-pink {
+  background: var(--color-pink-spark);
+}
+
+.spark-dot-green {
+  background: var(--color-green-spark);
+}
+
+.spark-dot-race {
+  background: var(--color-race-spark);
+}
+
+.spark-dot-scenario {
+  background: var(--color-scenario-spark);
+}
+
+/* ------------------------------------------------------------ page header */
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-large);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-large);
+}
+
+.page-header h1 {
+  font-size: var(--text-size-page-title);
+  margin: 0 var(--space-medium) 0 0;
+  letter-spacing: 0.3px;
+}
+
+.loaded-file-info {
+  color: var(--color-text-muted);
+  font-size: var(--text-size-label);
+}
+
+.header-search {
+  flex: 1 1 260px;
+}
+
+.header-search input {
+  width: 100%;
+  padding: var(--space-medium) var(--space-large);
+}
+
+.preset-controls {
+  display: flex;
+  gap: var(--space-small);
+  align-items: center;
+}
+
+/* ------------------------------------------------------------ section toggles */
+
+/* "▾ Include / exclude umas" and "▾ Property filters": open and close a section. */
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-medium);
+  margin: var(--space-small) 0 var(--space-medium);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-size: var(--text-size-label);
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.section-toggle-arrow {
+  color: var(--color-accent);
+  transition: transform 0.15s;
+}
+
+.collapsed .section-toggle-arrow {
+  transform: rotate(-90deg);
+}
+
+.section-toggle-count {
+  color: var(--color-accent);
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------ character filter */
+
+.character-filter-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 24px;
+  margin-bottom: 10px;
+}
+
+.character-column h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-small);
+  margin: 0 0 var(--space-small);
+  font-size: var(--text-size-label);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.include-label,
+.exclude-label {
+  font-size: var(--text-size-label);
+  font-weight: 600;
+  margin: var(--space-medium) 0 var(--space-extra-small);
+}
+
+.include-label {
+  color: var(--color-include);
+}
+
+.include-label .hint-text,
+.exclude-label .hint-text {
+  margin-left: var(--space-small);
+}
+
+.exclude-label {
+  color: var(--color-danger);
+}
+
+.character-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+  align-items: center;
+}
+
+.chosen-character {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-small);
+  font-size: var(--text-size-label);
+  background: var(--color-panel-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--corner-chip);
+  padding: var(--space-tiny) var(--space-extra-small) var(--space-tiny) 3px;
+}
+
+.chosen-character button {
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.character-picker-include .chosen-character {
+  border-color: #48c06a66;
+}
+
+.character-picker-exclude .chosen-character {
+  border-color: #e5484d66;
+}
+
+.character-picker-add {
+  flex: 1;
+  min-width: 180px;
+}
+
+/* ------------------------------------------------------------ filter panels */
+
+/* Inheritance, main parent and general criteria side by side. */
+.filter-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: var(--space-large);
+  align-items: start;
+}
+
+.panel {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--corner-panel);
+  padding: 10px var(--space-large) var(--space-large);
+}
+
+.panel h2 {
+  margin: 0 0 var(--space-extra-small);
+  font-size: var(--text-size-body);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.panel-hint {
+  font-size: var(--text-size-label);
+  color: var(--color-text-muted);
+  background: var(--color-page);
+  border-left: 2px solid var(--color-accent);
+  padding: var(--space-small) var(--space-medium);
+  border-radius: var(--corner-small);
+  margin: var(--space-small) 0 var(--space-medium);
+}
+
+.panel-subheading {
+  font-size: var(--text-size-label);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 14px 0 var(--space-small);
+}
+
+/* ------------------------------------------------------------ rule rows */
+
+/* One colour's rules (blue, pink, green, white) or the preferred list. */
+.rule-section {
+  margin-top: 10px;
+}
+
+.rule-section-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-medium);
+  font-weight: 600;
+  font-size: var(--text-size-body);
+  border-left: 3px solid var(--color-border-strong);
+  padding-left: 7px;
+  margin-bottom: var(--space-small);
+}
+
+.rule-section-blue .rule-section-heading {
+  border-color: var(--color-blue-spark);
+}
+
+.rule-section-pink .rule-section-heading {
+  border-color: var(--color-pink-spark);
+}
+
+.rule-section-green .rule-section-heading {
+  border-color: var(--color-green-spark);
+}
+
+.rule-section-white .rule-section-heading,
+.preferred-section .rule-section-heading {
+  border-color: var(--color-white-spark);
+}
+
+.rule-row {
+  background: var(--color-panel-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--corner);
+  padding: var(--space-small) var(--space-medium) var(--space-extra-small);
+  margin-bottom: var(--space-small);
+}
+
+.rule-row-top {
+  display: flex;
+  gap: var(--space-small);
+  align-items: center;
+}
+
+.rule-row-top select,
+.rule-row-top .search-dropdown {
+  flex: 1;
+}
+
+/* "MATCH" in front of the first rule, where later rows have AND / OR. */
+.first-rule-label {
+  font-size: var(--text-size-small);
+  font-weight: 700;
+  color: var(--color-text-dim);
+  width: 64px;
+  text-align: center;
+  flex: none;
+}
+
+.and-or-toggle {
+  display: inline-flex;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 5px;
+  overflow: hidden;
+  flex: none;
+}
+
+.and-or-toggle button {
+  border: 0;
+  border-radius: 0;
+  padding: var(--space-tiny) 7px;
+  font-size: var(--text-size-small);
+  font-weight: 700;
+  background: transparent;
+  color: var(--color-text-dim);
+}
+
+.and-or-toggle button.selected {
+  background: var(--color-selected-background);
+  color: var(--color-selected-text);
+}
+
+.add-rule {
+  display: flex;
+  justify-content: center;
+  margin: var(--space-tiny) 0 var(--space-extra-small);
+}
+
+.add-rule button {
+  font-size: var(--text-size-label);
+  font-weight: 600;
+  background: transparent;
+  border-color: transparent;
+}
+
+.add-rule button:hover {
+  border-color: var(--color-border-strong);
+}
+
+.add-rule-plus {
+  color: var(--color-accent);
+  font-size: 15px;
+  margin-right: var(--space-extra-small);
+}
+
+.rule-section-pink .add-rule-plus {
+  color: var(--color-pink-spark);
+}
+
+.rule-section-green .add-rule-plus {
+  color: var(--color-green-spark);
+}
+
+/* ------------------------------------------------------------ star range slider */
+
+/*
+ * Two range inputs on top of each other. Their own tracks are hidden, only the
+ * round handles show. The coloured bar between the handles is placed with the
+ * --range-start and --range-end variables that star-range.js sets.
+ */
+.star-range {
+  --slider-colour: var(--color-blue-spark);
+  position: relative;
+  height: 34px;
+  margin: var(--space-tiny) var(--space-small) 0;
+}
+
+.star-range-pink {
+  --slider-colour: var(--color-pink-spark);
+}
+
+.star-range-green {
+  --slider-colour: var(--color-green-spark);
+}
+
+.star-range-white {
+  --slider-colour: var(--color-white-spark);
+}
+
+.star-range-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 4px;
+  background: var(--color-border-strong);
+  border-radius: 2px;
+}
+
+.star-range-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--range-start);
+  right: calc(100% - var(--range-end));
+  background: var(--slider-colour);
+  border-radius: 2px;
+}
+
+.star-range input[type="range"] {
+  position: absolute;
+  left: -7px;
+  width: calc(100% + 14px);
+  top: 2px;
+  margin: 0;
+  height: 18px;
+  background: transparent;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.star-range input[type="range"]::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 18px;
+}
+
+.star-range input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--slider-colour);
+  border: 2px solid #ffffff33;
+}
+
+.star-range input[type="range"]::-moz-range-thumb {
+  pointer-events: auto;
+  cursor: pointer;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--slider-colour);
+  border: 2px solid #ffffff33;
+}
+
+/* Both handles at the right end: only the low handle can move, so it goes on top. */
+.low-handle-on-top .star-range-low {
+  z-index: 1;
+}
+
+.star-range-labels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-size-extra-small);
+  color: var(--color-text-dim);
+}
+
+/* Zero-width labels, so each one centres exactly on its point of the track. */
+.star-range-labels span {
+  width: 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.star-range-labels .in-range {
+  color: var(--slider-colour);
+}
+
+/* ------------------------------------------------------------ search dropdown */
+
+.search-dropdown {
+  position: relative;
+}
+
+.search-dropdown input {
+  width: 100%;
+}
+
+.search-dropdown-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--color-panel-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--corner);
+  box-shadow: 0 8px 24px #00000099;
+}
+
+.search-dropdown-item {
+  display: flex;
+  gap: var(--space-medium);
+  align-items: center;
+  padding: 5px var(--space-medium);
+  cursor: pointer;
+  font-size: var(--text-size-body);
+}
+
+.search-dropdown-item:hover,
+.search-dropdown-item.highlighted {
+  background: var(--color-hover-row);
+}
+
+.search-dropdown-item.already-chosen {
+  opacity: 0.45;
+}
+
+.search-dropdown-name {
+  flex: 1;
+}
+
+.search-dropdown-count {
+  color: var(--color-text-dim);
+  font-size: var(--text-size-small);
+  white-space: nowrap;
+}
+
+.search-dropdown-empty {
+  padding: var(--space-medium);
+  color: var(--color-text-dim);
+  font-size: var(--text-size-label);
+}
+
+/* ------------------------------------------------------------ preferred list */
+
+.skill-set-tools {
+  display: flex;
+  gap: var(--space-small);
+  flex-wrap: wrap;
+  align-items: center;
+  margin: var(--space-small) 0;
+  font-size: var(--text-size-label);
+  color: var(--color-text-muted);
+}
+
+.skill-set-tools-label {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.skill-set-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-extra-small);
+  margin-bottom: var(--space-extra-small);
+}
+
+.skill-set-button .chip-count {
+  font-size: var(--text-size-extra-small);
+}
+
+/* A skill set you have changed from the default. */
+.custom-skill-set {
+  border-color: var(--color-custom-set-border);
+}
+
+.button-group .custom-skill-set {
+  color: var(--color-custom-set);
+}
+
+.button-group .custom-skill-set.selected {
+  color: var(--color-selected-text);
+}
+
+.custom-set-note {
+  color: var(--color-custom-set);
+  font-size: var(--text-size-label);
+}
+
+.preference-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+  background: var(--color-panel-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--corner);
+  padding: var(--space-extra-small) var(--space-small) var(--space-extra-small) var(--space-medium);
+  margin-bottom: var(--space-extra-small);
+}
+
+.preference-name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+  min-width: 0;
+}
+
+.preference-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-count {
+  color: var(--color-text-dim);
+  font-size: var(--text-size-small);
+  white-space: nowrap;
+}
+
+.priority-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-size-label);
+}
+
+.priority-input b {
+  color: var(--color-accent);
+}
+
+/* "input." makes these win over the full-width rule for all number inputs. */
+.priority-input input,
+input.priority-box {
+  width: 44px;
+  padding: var(--space-tiny) var(--space-extra-small);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ general criteria */
+
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-medium) 10px;
+}
+
+.number-field label {
+  display: block;
+  font-size: var(--text-size-label);
+  font-weight: 600;
+}
+
+.number-field input {
+  margin-top: 3px;
+  color: var(--color-text);
+  font-weight: 400;
+}
+
+.label-blue {
+  color: var(--color-blue-spark);
+}
+
+.label-pink {
+  color: var(--color-pink-spark);
+}
+
+.label-green {
+  color: var(--color-green-spark);
+}
+
+.favourite-icon-chips .toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: var(--space-tiny) var(--space-medium) var(--space-tiny) var(--space-extra-small);
+}
+
+/* ------------------------------------------------------------ results toolbar */
+
+.results-heading {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-large);
+  flex-wrap: wrap;
+  margin: 22px 0 10px;
+}
+
+.results-heading h2 {
+  margin: 0;
+  font-size: var(--text-size-results-title);
+}
+
+.result-count {
+  color: var(--color-accent);
+  font-size: var(--text-size-body);
+}
+
+.results-toolbar {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--corner-panel);
+  padding: var(--space-medium) var(--space-large);
+  margin-bottom: 10px;
+}
+
+.toolbar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.toolbar-label {
+  font-size: var(--text-size-small);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.sort-controls {
+  display: flex;
+  gap: var(--space-extra-small);
+}
+
+.results-toolbar .checkbox-label {
+  padding-bottom: 5px;
+}
+
+.results-explanation {
+  font-size: var(--text-size-label);
+  color: var(--color-text-muted);
+  background: var(--color-hint-background);
+  border-left: 2px solid var(--color-accent);
+  padding: var(--space-small) 10px;
+  border-radius: var(--corner-small);
+  margin: 0 0 10px;
+}
+
+.show-more {
+  display: flex;
+  justify-content: center;
+  margin: 14px;
+}
+
+.no-results {
+  color: var(--color-text-muted);
+  padding: 30px;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ veteran cards */
+
+.veteran-card {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--corner-card);
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.card-identity {
+  min-width: 200px;
+}
+
+.card-name {
+  font-weight: 700;
+  font-size: var(--text-size-large);
+}
+
+.card-outfit {
+  color: var(--color-text-muted);
+  font-size: var(--text-size-label);
+}
+
+.card-scenario {
+  font-size: var(--text-size-small);
+  color: var(--color-green-spark);
+}
+
+/* A number with a small label under it: G1 wins, rank and so on. */
+.number-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  padding: var(--space-tiny) var(--space-small);
+  border-radius: var(--corner);
+  background: var(--color-faint-background);
+  border: 1px solid var(--color-border-strong);
+}
+
+.number-badge b {
+  font-size: 15px;
+}
+
+.number-badge span {
+  font-size: var(--text-size-extra-small);
+  color: var(--color-text-muted);
+}
+
+.rank-badge b {
+  color: var(--color-match);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 0 10px;
+  font-size: var(--text-size-label);
+}
+
+.aptitude-grid {
+  display: grid;
+  grid-template-columns: repeat(10, auto);
+  gap: 0 var(--space-small);
+  font-size: var(--text-size-small);
+  text-align: center;
+}
+
+.grid-heading {
+  color: var(--color-text-dim);
+  font-size: var(--text-size-extra-small);
+}
+
+.aptitude-grid .grid-heading {
+  font-size: var(--text-size-tiny);
+}
+
+.aptitude-letter {
+  font-weight: 700;
+}
+
+.aptitude-S {
+  color: var(--color-aptitude-s);
+}
+
+.aptitude-A {
+  color: var(--color-aptitude-a);
+}
+
+.aptitude-B {
+  color: var(--color-aptitude-b);
+}
+
+.aptitude-C {
+  color: var(--color-aptitude-c);
+}
+
+.aptitude-D {
+  color: var(--color-aptitude-d);
+}
+
+.aptitude-low {
+  color: var(--color-text-dim);
+}
+
+.card-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+}
+
+.card-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-extra-small);
+  font-size: var(--text-size-small);
+  color: var(--color-text-muted);
+}
+
+.card-memo {
+  font-size: var(--text-size-label);
+  color: var(--color-memo);
+}
+
+/* "P0 3/4 ★10" at the right end of the card head. */
+.preferred-summary {
+  font-size: var(--text-size-label);
+  color: var(--color-match);
+  text-align: right;
+}
+
+.no-matches {
+  color: var(--color-text-dim);
+}
+
+.card-body {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 14px;
+  margin-top: var(--space-medium);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-medium);
+}
+
+/* The veteran and its two parents: click one to see only its sparks. */
+.family-tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+}
+
+.all-sparks-button {
+  font-size: var(--text-size-label);
+}
+
+.family-member {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  background: var(--color-panel-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--corner);
+  padding: var(--space-extra-small) var(--space-medium);
+}
+
+.family-member.selected {
+  border-color: var(--color-accent);
+  background: var(--color-selected-family-member);
+  color: var(--color-text);
+}
+
+.family-member-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.family-member-role {
+  font-size: var(--text-size-extra-small);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.family-member-name {
+  font-size: var(--text-size-body);
+  font-weight: 600;
+}
+
+.family-member-outfit {
+  font-size: var(--text-size-small);
+  color: var(--color-text-muted);
+}
+
+.family-parents {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-small);
+}
+
+/* The parents are narrow: picture above the text. */
+.family-parents .family-member {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.family-parents .family-member-text {
+  width: 100%;
+}
+
+.learned-skills {
+  margin-top: var(--space-small);
+  font-size: var(--text-size-label);
+}
+
+.learned-skills summary {
+  cursor: pointer;
+  color: var(--color-text-muted);
+}
+
+.learned-skills .chip-list {
+  margin-top: var(--space-extra-small);
+}
+
+.learned-skills .chip-list span {
+  background: var(--color-faint-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--corner-small);
+  padding: 1px var(--space-small);
+}
+
+/* ------------------------------------------------------------ spark rows */
+
+.spark-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.spark-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-extra-small);
+  align-items: center;
+  border-left: 3px solid var(--color-plain-spark-border);
+  padding-left: var(--space-medium);
+}
+
+.spark-row-blue {
+  border-color: var(--color-blue-spark);
+}
+
+.spark-row-pink {
+  border-color: var(--color-pink-spark);
+}
+
+.spark-row-green {
+  border-color: var(--color-green-spark);
+}
+
+.spark-row-scenario {
+  border-color: var(--color-scenario-spark);
+}
+
+.spark-row-label {
+  width: 100%;
+  font-size: var(--text-size-tiny);
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.spark-chip {
+  font-size: 12.5px;
+  padding: var(--space-tiny) 7px;
+  border-radius: 5px;
+  border: 1px solid var(--color-border-strong);
+  background: #ffffff06;
+  white-space: nowrap;
+}
+
+.spark-chip-blue {
+  color: var(--color-blue-spark);
+  border-color: var(--color-blue-spark-border);
+}
+
+.spark-chip-pink {
+  color: var(--color-pink-spark);
+  border-color: var(--color-pink-spark-border);
+}
+
+.spark-chip-green {
+  color: var(--color-green-spark);
+  border-color: var(--color-green-spark-border);
+}
+
+.spark-chip-scenario {
+  color: var(--color-scenario-spark);
+  border-color: var(--color-scenario-spark-border);
+}
+
+/* A spark that a filter rule asked for. The thicker border is balanced by less padding. */
+.spark-chip.required-match {
+  border: 2px solid var(--color-match);
+  padding: 1px var(--space-small);
+  box-shadow: 0 0 6px var(--color-match-glow);
+}
+
+.spark-chip.preferred-match {
+  border: 2px solid var(--color-match);
+  padding: 1px var(--space-small);
+}
+
+.priority-badge {
+  color: var(--color-match);
+  font-size: var(--text-size-extra-small);
+  font-weight: 700;
+  margin-right: var(--space-extra-small);
+}
+
+/* "(2★)": how many of the stars are on the main parent itself. */
+.main-parent-stars {
+  color: var(--color-main-parent-stars);
+  font-weight: 600;
+  font-size: var(--text-size-small);
+  margin-left: var(--space-extra-small);
+}
+
+.no-sparks {
+  color: var(--color-text-dim);
+  font-size: var(--text-size-label);
+}
+
+/* ------------------------------------------------------------ character pictures and icons */
+
+/*
+ * A round picture zoomed on the face. The game pictures show the whole
+ * character, so the picture is drawn 1.75 times the circle's size and moved
+ * left and up so that the head sits in the circle.
+ */
+.avatar {
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-avatar-background);
+  border: 1px solid var(--color-border-strong);
+  vertical-align: middle;
+}
+
+.avatar img {
+  display: block;
+  width: 175%;
+  max-width: none;
+  margin-left: -37.5%;
+  margin-top: -4.5%;
+}
+
+.avatar-small {
+  width: var(--avatar-small);
+  height: var(--avatar-small);
+  font-size: var(--text-size-extra-small);
+}
+
+.avatar-medium {
+  width: var(--avatar-medium);
+  height: var(--avatar-medium);
+  font-size: var(--text-size-label);
+}
+
+.avatar-large {
+  width: var(--avatar-large);
+  height: var(--avatar-large);
+  font-size: var(--text-size-page-title);
+  border-width: 2px;
+}
+
+/* No picture: the character's initials instead. */
+.avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.favourite-icon {
+  width: var(--favourite-icon-size);
+  height: var(--favourite-icon-size);
+  flex: none;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.favourite-icon-missing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-size-small);
+  color: var(--color-text-dim);
+}
+
+/* ------------------------------------------------------------ welcome screen */
+
+.welcome {
+  max-width: 640px;
+  margin: 60px auto;
+  text-align: center;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--corner-large);
+  padding: 28px 30px;
+}
+
+.welcome h2 {
+  margin-top: 0;
+}
+
+.welcome p {
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.welcome .welcome-notice {
+  color: var(--color-custom-set);
+}
+
+.load-status {
+  margin-top: var(--space-large);
+  font-size: var(--text-size-body);
+  color: var(--color-text-muted);
+}
+
+.load-status-error {
+  color: var(--color-error-text);
+}
+
+/* ------------------------------------------------------------ skill browser window */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 30px 16px;
+  background: #000000aa;
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  max-height: calc(100vh - 60px);
+  background: var(--color-panel);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--corner-card);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-large) 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: var(--text-size-dialog-title);
+  flex: 1;
+}
+
+.dialog-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dialog-filter-line {
+  display: flex;
+  gap: var(--space-medium);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.dialog-filter-label {
+  width: 70px;
+  font-size: var(--text-size-label);
+  color: var(--color-text-muted);
+}
+
+.skill-search {
+  flex: 1;
+}
+
+.dialog-body {
+  padding: 10px 16px;
+  overflow: auto;
+}
+
+.dialog-footer {
+  display: flex;
+  gap: var(--space-medium);
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-size-label);
+}
+
+.skill-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-size-body);
+}
+
+/* The headings stay visible while the list scrolls. */
+.skill-table th {
+  position: sticky;
+  top: -10px;
+  text-align: left;
+  font-size: var(--text-size-small);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  padding: var(--space-extra-small) var(--space-small);
+  background: var(--color-panel);
+}
+
+.skill-table td {
+  padding: var(--space-extra-small) var(--space-small);
+  border-top: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.skill-table .sortable {
+  cursor: pointer;
+}
+
+.skill-table .number-column {
+  text-align: right;
+  color: var(--color-text-muted);
+  width: 60px;
+}
+
+.row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.row-actions button {
+  margin-left: 3px;
+}
+
+/* A skill already in your lists (or in the set being edited). */
+.in-list td:first-child {
+  color: var(--color-match);
+}
+
+/* A skill none of your veterans has. */
+.not-owned td:first-child {
+  color: var(--color-text-muted);
+}
+
+/* ------------------------------------------------------------ footer */
+
+.credits {
+  margin: 32px 0 16px;
+  padding-top: var(--space-large);
+  border-top: 1px solid #ffffff14;
+  color: var(--color-text-dim);
+  font-size: var(--text-size-small);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.credits a {
+  color: var(--color-text-muted);
+}
+
+/* ------------------------------------------------------------ script errors */
+
+.script-error {
+  position: fixed;
+  bottom: var(--space-medium);
+  left: var(--space-medium);
+  right: var(--space-medium);
+  z-index: 99;
+  background: var(--color-error-background);
+  color: #ffffff;
+  padding: var(--space-medium) var(--space-large);
+  border-radius: var(--corner);
+  font: var(--text-size-label) monospace;
+}
+
+/* ------------------------------------------------------------ narrow screens */
+
+@media (max-width: 1200px) {
+  .filter-panels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .card-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .filter-panels,
+  .character-filter-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ------------------------------------------------------------ hidden elements */
+
+/*
+ * The page hides elements with the `hidden` attribute. A rule above that sets
+ * `display` (e.g. `.section-toggle { display: flex }`) would show them again,
+ * so this rule comes last and wins over those.
+ */
+[hidden] {
+  display: none;
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>UI tests</title>
+  <link rel="stylesheet" href="../docs/css/style.css">
+  <link rel="stylesheet" href="test-page.css">
+</head>
+<body>
+  <pre id="test-output">running</pre>
+
+  <!-- Same layout as docs/index.html -->
+  <div class="page">
+    <header id="page-header" class="page-header"></header>
+
+    <button id="character-filter-toggle" class="section-toggle" hidden>
+      <span class="section-toggle-arrow">▾</span>
+      Include / exclude umas
+      <span class="section-toggle-count"></span>
+    </button>
+    <section id="character-filter"></section>
+
+    <button id="filter-panels-toggle" class="section-toggle" hidden>
+      <span class="section-toggle-arrow">▾</span>
+      Property filters
+    </button>
+    <section id="filter-panels" class="filter-panels"></section>
+
+    <main id="results"></main>
+  </div>
+
+  <div id="dialog-root"></div>
+
+  <script type="module" src="ui-tests.js"></script>
+</body>
+</html>

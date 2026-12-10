@@ -1,118 +1,190 @@
-"""Build docs/assets/master.js from the game's master.mdb.
+"""Build docs/js/data/generated/game-data.js from the game's master.mdb.
 
-master.js holds the game's names and spark/skill tables. The page combines it
-with each user's own veteran JSON in the browser, so club members never run Python.
-Re-run this after a game update adds characters, skills or sparks, then share
-the docs folder again.
+game-data.js holds the game's names and its spark and skill tables. The page
+combines it with each user's own veteran JSON in the browser, so club members
+never run Python. Re-run this after a game update adds characters, skills or
+sparks, then commit and push.
+
+master.mdb is a plain SQLite database that the game keeps in your profile folder.
+It is opened read-only.
 
 Usage:
     python tools/build_master.py [--mdb PATH]
 """
 
 import argparse
-import datetime as dt
-import json
+import datetime
 import os
 import sqlite3
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import stamp_versions  # noqa: E402
+import stamp_versions
+from project_paths import GAME_DATA_FILE, write_js_constant
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "assets" / "master.js"
-DEFAULT_MDB = Path(os.environ.get("USERPROFILE", "~")).expanduser() / (
+DEFAULT_MDB_PATH = Path(os.environ.get("USERPROFILE", "~")).expanduser() / (
     "AppData/LocalLow/Cygames/Umamusume/master/master.mdb"
 )
 
-# text_data categories
-TXT_CARD_OUTFIT = 5
-TXT_CHARA_NAME = 6
-TXT_SKILL = 47
-TXT_FACTOR = 147
-TXT_SCENARIO = 237
+# text_data.category values: which kind of name a text row holds
+TEXT_CATEGORY_CARD_OUTFIT = 5
+TEXT_CATEGORY_CHARACTER_NAME = 6
+TEXT_CATEGORY_SKILL_NAME = 47
+TEXT_CATEGORY_SPARK_NAME = 147
+TEXT_CATEGORY_SCENARIO_NAME = 237
 
+# succession_factor.factor_type -> the spark kind names the page uses
+SPARK_KIND_BY_FACTOR_TYPE = {
+    1: "blue",       # stats
+    2: "pink",       # aptitudes
+    3: "green",      # unique skills
+    4: "skill",      # white: normal skills
+    5: "race",       # white: race wins
+    6: "scenario",   # white: training scenario
+    7: "other",      # white: anything else
+}
+
+# single_mode_wins_saddle.win_saddle_type for G1 races
 G1_SADDLE_TYPE = 3
-SKILL_TARGET = 41  # succession_factor_effect.target_type: the spark grants a skill
+# succession_factor_effect.target_type when a spark grants a skill
+EFFECT_TARGET_SKILL = 41
 
 
-def texts(conn, category):
-    return dict(conn.execute("SELECT [index], text FROM text_data WHERE category = ?", (category,)))
+def read_texts(connection, category):
+    """Return {index: text} for one text_data category."""
+    rows = connection.execute(
+        "SELECT [index], text FROM text_data WHERE category = ?", (category,)
+    )
+    return dict(rows)
+
+
+def read_sparks(connection):
+    """Return (factors, sparks).
+
+    factors: {factor_id: [spark_id, stars]}. A veteran's JSON lists factor ids;
+             one factor id means one spark at one star level.
+    sparks:  {spark_id: {"name", "kind"}}: the spark itself, like "Speed".
+    """
+    spark_names = read_texts(connection, TEXT_CATEGORY_SPARK_NAME)
+    factors = {}
+    sparks = {}
+    rows = connection.execute(
+        "SELECT factor_id, factor_group_id, rarity, factor_type "
+        "FROM succession_factor ORDER BY factor_id"
+    )
+    for factor_id, spark_id, stars, factor_type in rows:
+        factors[factor_id] = [spark_id, stars]
+        if spark_id not in sparks:
+            sparks[spark_id] = {
+                "name": spark_names.get(factor_id, f"Spark {spark_id}"),
+                "kind": SPARK_KIND_BY_FACTOR_TYPE.get(factor_type, "other"),
+            }
+    return factors, sparks
+
+
+def add_skill_ids_to_sparks(connection, sparks):
+    """Store which skill each white skill spark grants, as sparks[id]["skillId"]."""
+    rows = connection.execute(
+        "SELECT factor_group_id, value_1 FROM succession_factor_effect WHERE target_type = ?",
+        (EFFECT_TARGET_SKILL,),
+    )
+    for spark_id, skill_id in rows:
+        spark = sparks.get(spark_id)
+        if spark is not None and "skillId" not in spark:
+            spark["skillId"] = skill_id
+
+
+def read_skills(connection):
+    """Return {skill_id: {"name", "rarity", "tags"}} for released skills.
+
+    tags are the game's own skill tags (running style, distance, ground, effect),
+    stored in skill_data.tag_id as text like "104/203/401".
+    """
+    skill_names = read_texts(connection, TEXT_CATEGORY_SKILL_NAME)
+    skills = {}
+    rows = connection.execute("SELECT id, rarity, tag_id FROM skill_data ORDER BY id")
+    for skill_id, rarity, tag_text in rows:
+        if skill_id not in skill_names:
+            continue  # no name in this game version: not released yet
+        tag_parts = (tag_text or "").split("/")
+        skills[skill_id] = {
+            "name": skill_names[skill_id],
+            "rarity": rarity,
+            "tags": [int(part) for part in tag_parts if part.isdigit()],
+        }
+    return skills
+
+
+def read_cards_and_characters(connection):
+    """Return (cards, characters).
+
+    cards:      {card_id: {"outfit", "characterId"}}: one trainable version of a character
+    characters: {character_id: name}
+    """
+    outfit_names = read_texts(connection, TEXT_CATEGORY_CARD_OUTFIT)
+    character_names = read_texts(connection, TEXT_CATEGORY_CHARACTER_NAME)
+    cards = {}
+    characters = {}
+    rows = connection.execute("SELECT id, chara_id FROM card_data ORDER BY id")
+    for card_id, character_id in rows:
+        character_name = character_names.get(character_id)
+        if not character_name:
+            continue  # no name: not released yet
+        outfit = (outfit_names.get(card_id) or "").strip("[]")
+        cards[card_id] = {"outfit": outfit, "characterId": character_id}
+        characters[character_id] = character_name
+    return cards, characters
+
+
+def read_g1_saddle_ids(connection):
+    """Return the win saddle ids that mean a G1 win."""
+    rows = connection.execute(
+        "SELECT id FROM single_mode_wins_saddle WHERE win_saddle_type = ? ORDER BY id",
+        (G1_SADDLE_TYPE,),
+    )
+    return [saddle_id for (saddle_id,) in rows]
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--mdb", default=DEFAULT_MDB, type=Path)
-    args = ap.parse_args()
-    if not args.mdb.exists():
-        sys.exit(f"master.mdb not found: {args.mdb}\nGive the path with --mdb.")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--mdb", default=DEFAULT_MDB_PATH, type=Path, help="path to master.mdb")
+    arguments = parser.parse_args()
+    if not arguments.mdb.exists():
+        sys.exit(f"master.mdb not found: {arguments.mdb}\nGive the path with --mdb.")
 
-    conn = sqlite3.connect(f"file:{args.mdb.as_posix()}?mode=ro", uri=True)
-    factor_names = texts(conn, TXT_FACTOR)
-    skill_names = texts(conn, TXT_SKILL)
-    outfits = texts(conn, TXT_CARD_OUTFIT)
-    chara_names = texts(conn, TXT_CHARA_NAME)
+    # mode=ro: read-only, so the game's file is never changed
+    connection = sqlite3.connect(f"file:{arguments.mdb.as_posix()}?mode=ro", uri=True)
+    try:
+        factors, sparks = read_sparks(connection)
+        add_skill_ids_to_sparks(connection, sparks)
+        skills = read_skills(connection)
+        cards, characters = read_cards_and_characters(connection)
+        scenarios = read_texts(connection, TEXT_CATEGORY_SCENARIO_NAME)
+        g1_saddle_ids = read_g1_saddle_ids(connection)
+    except sqlite3.Error as error:
+        sys.exit(f"Could not read master.mdb (has a game update changed its tables?): {error}")
+    finally:
+        connection.close()
 
-    factors, groups = {}, {}
-    for fid, gid, stars, ftype in conn.execute(
-        "SELECT factor_id, factor_group_id, rarity, factor_type FROM succession_factor ORDER BY factor_id"
-    ):
-        factors[fid] = [gid, stars]
-        if gid not in groups:
-            groups[gid] = {"n": factor_names.get(fid, f"Factor {fid}"), "t": ftype}
-
-    for gid, skill_id in conn.execute(
-        "SELECT factor_group_id, value_1 FROM succession_factor_effect WHERE target_type = ?", (SKILL_TARGET,)
-    ):
-        if gid in groups and "sk" not in groups[gid]:
-            groups[gid]["sk"] = skill_id
-
-    skills = {}
-    for sid, rarity, tag_id in conn.execute("SELECT id, rarity, tag_id FROM skill_data ORDER BY id"):
-        if sid not in skill_names:
-            continue  # not in this game version's texts: unreleased
-        skills[sid] = {
-            "n": skill_names[sid],
-            "r": rarity,
-            "tags": [int(t) for t in (tag_id or "").split("/") if t.isdigit()],
-        }
-
-    cards, charas = {}, {}
-    for cid, chara_id in conn.execute("SELECT id, chara_id FROM card_data ORDER BY id"):
-        name = chara_names.get(chara_id)
-        if not name:
-            continue
-        cards[cid] = {"o": (outfits.get(cid) or "").strip("[]"), "c": chara_id}
-        charas[chara_id] = name
-
-    scenarios = texts(conn, TXT_SCENARIO)
-    g1_saddles = [s for (s,) in conn.execute(
-        "SELECT id FROM single_mode_wins_saddle WHERE win_saddle_type = ? ORDER BY id", (G1_SADDLE_TYPE,)
-    )]
-    conn.close()
-
-    master = {
-        "built": dt.date.today().isoformat(),
+    game_data = {
+        "builtOn": datetime.date.today().isoformat(),
         "factors": factors,
-        "groups": groups,
+        "sparks": sparks,
         "skills": skills,
         "cards": cards,
-        "charas": charas,
+        "characters": characters,
         "scenarios": scenarios,
-        "g1Saddles": g1_saddles,
+        "g1SaddleIds": g1_saddle_ids,
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(
-        "// Game data from master.mdb, generated by tools/build_master.py. Do not edit by hand.\n"
-        "window.UMA_MASTER = " + json.dumps(master, ensure_ascii=False, separators=(",", ":")) + ";\n",
-        encoding="utf-8",
+    write_js_constant(
+        GAME_DATA_FILE, "GAME_DATA", game_data,
+        "Game data from master.mdb, generated by tools/build_master.py. Do not edit by hand.",
     )
-    print(f"{len(factors)} sparks, {len(groups)} spark types, {len(skills)} skills, "
-          f"{len(cards)} cards, {len(charas)} characters")
-    print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.0f} KiB)")
+    print(f"{len(factors)} factors, {len(sparks)} sparks, {len(skills)} skills, "
+          f"{len(cards)} cards, {len(characters)} characters")
+    print(f"Wrote {GAME_DATA_FILE} ({GAME_DATA_FILE.stat().st_size / 1024:.0f} KiB)")
     if stamp_versions.stamp():
-        print("Updated asset versions in index.html")
+        print("Updated file versions in index.html")
 
 
 if __name__ == "__main__":

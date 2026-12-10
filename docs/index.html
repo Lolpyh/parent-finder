@@ -1,34 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parent Finder</title>
-<meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="assets/style.css?v=b0e1453f">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Parent Finder</title>
+  <link rel="stylesheet" href="css/style.css?v=32371ef4">
+  <!-- Filled in by tools/stamp_versions.py: makes browsers fetch changed files after an update. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/app.js": "./js/app.js?v=03593fda",
+      "./js/data/collection.js": "./js/data/collection.js?v=384fe9c2",
+      "./js/data/game-constants.js": "./js/data/game-constants.js?v=1da51c10",
+      "./js/data/generated/game-data.js": "./js/data/generated/game-data.js?v=9d9e566b",
+      "./js/data/generated/image-list.js": "./js/data/generated/image-list.js?v=2dc05021",
+      "./js/data/veteran-database.js": "./js/data/veteran-database.js?v=b5e8b481",
+      "./js/data/veteran-parser.js": "./js/data/veteran-parser.js?v=7145f984",
+      "./js/main.js": "./js/main.js?v=4a36dd6f",
+      "./js/page/character-filter.js": "./js/page/character-filter.js?v=14cbdc96",
+      "./js/page/filter-panels.js": "./js/page/filter-panels.js?v=6dd10462",
+      "./js/page/general-panel.js": "./js/page/general-panel.js?v=33e24b7f",
+      "./js/page/page-header.js": "./js/page/page-header.js?v=21c87698",
+      "./js/page/preferred-list.js": "./js/page/preferred-list.js?v=64e1e2f6",
+      "./js/page/results.js": "./js/page/results.js?v=9b08e8c2",
+      "./js/page/skill-browser.js": "./js/page/skill-browser.js?v=c2731b80",
+      "./js/page/spark-rows.js": "./js/page/spark-rows.js?v=fa53f9e6",
+      "./js/page/veteran-card.js": "./js/page/veteran-card.js?v=b46bf217",
+      "./js/saving/saved-format-upgrade.js": "./js/saving/saved-format-upgrade.js?v=f0ecbdf9",
+      "./js/saving/settings-file.js": "./js/saving/settings-file.js?v=830c618b",
+      "./js/saving/state.js": "./js/saving/state.js?v=6c8cd3d1",
+      "./js/saving/storage.js": "./js/saving/storage.js?v=9b81eb0d",
+      "./js/saving/veteran-file.js": "./js/saving/veteran-file.js?v=018fe1f0",
+      "./js/search/filters.js": "./js/search/filters.js?v=014aff6d",
+      "./js/search/search.js": "./js/search/search.js?v=710ccaa4",
+      "./js/search/skill-sets.js": "./js/search/skill-sets.js?v=cd5756c2",
+      "./js/shared/dom.js": "./js/shared/dom.js?v=2b7064a6",
+      "./js/shared/helpers.js": "./js/shared/helpers.js?v=04110f56",
+      "./js/widgets/controls.js": "./js/widgets/controls.js?v=2f45a89a",
+      "./js/widgets/images.js": "./js/widgets/images.js?v=9ef65865",
+      "./js/widgets/search-dropdown.js": "./js/widgets/search-dropdown.js?v=40163be4",
+      "./js/widgets/star-range.js": "./js/widgets/star-range.js?v=15e963dc"
+    }
+  }
+  </script>
 </head>
 <body>
-<div class="wrap">
-  <header class="top" id="top"></header>
-  <div class="section-title" id="chars-toggle"><span class="chev">▾</span> Include / exclude umas <span class="cnt"></span></div>
-  <div id="chars"></div>
-  <div class="section-title" id="filters-toggle"><span class="chev">▾</span> Property filters</div>
-  <div class="filters" id="filters"></div>
-  <div id="results"></div>
-  <footer class="credits">
-    Fan-made tool, not affiliated with Cygames. Game data and images belong to Cygames;
-    character icons via <a href="https://gametora.com/umamusume" target="_blank" rel="noopener">GameTora</a>.
-    Search layout inspired by <a href="https://uma.moe" target="_blank" rel="noopener">uma.moe</a>.
-    Written with an AI assistant (Claude): it may have bugs.
-    Your veteran data stays in your browser and is never uploaded.
-  </footer>
-</div>
-<div id="modal-root"></div>
-<noscript>This page needs JavaScript.</noscript>
-<script src="assets/master.js?v=7bd8ca6b"></script>
-<script src="assets/img/index.js?v=1d51752a"></script>
-<script src="assets/engine.js?v=f7fb07ac"></script>
-<script src="assets/loader.js?v=e2b58599"></script>
-<script src="assets/app.js?v=161a6e15"></script>
+  <div class="page">
+    <header id="page-header" class="page-header"></header>
+
+    <button id="character-filter-toggle" class="section-toggle" hidden>
+      <span class="section-toggle-arrow">▾</span>
+      Include / exclude umas
+      <span class="section-toggle-count"></span>
+    </button>
+    <section id="character-filter"></section>
+
+    <button id="filter-panels-toggle" class="section-toggle" hidden>
+      <span class="section-toggle-arrow">▾</span>
+      Property filters
+    </button>
+    <section id="filter-panels" class="filter-panels"></section>
+
+    <main id="results"></main>
+
+    <footer class="credits">
+      Fan-made tool, not affiliated with Cygames. Game data and images belong to Cygames;
+      character icons via <a href="https://gametora.com/umamusume" target="_blank" rel="noopener">GameTora</a>.
+      Search layout inspired by <a href="https://uma.moe" target="_blank" rel="noopener">uma.moe</a>.
+      Written with an AI assistant (Claude): it may have bugs.
+      Your veteran data stays in your browser and is never uploaded.
+    </footer>
+  </div>
+
+  <!-- The skill browser window is drawn here. -->
+  <div id="dialog-root"></div>
+
+  <noscript>This page needs JavaScript.</noscript>
+  <script type="module" src="js/main.js?v=4a36dd6f"></script>
 </body>
 </html>
