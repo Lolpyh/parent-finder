@@ -1156,9 +1156,18 @@ input.priority-box {
 
 /* "P0 3/4 ★10" at the right end of the card head. */
 .preferred-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-small);
   font-size: var(--text-size-label);
   color: var(--color-match);
-  text-align: right;
+}
+
+/* A thin line between the priority groups: "P0 4/4 ★17 | P1 7/33 ★19". */
+.preferred-group + .preferred-group {
+  border-left: 1px solid var(--color-border-strong);
+  padding-left: var(--space-small);
 }
 
 .no-matches {

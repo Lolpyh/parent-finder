@@ -7,6 +7,7 @@
  *   #demo-closed       the same with the filter panels closed
  *   #demo-main         the same with the cards showing main parent sparks
  *   #demo-characters   the same with a character chosen in "Include"
+ *   #demo-two-groups   the same with every other preferred skill at priority P1
  *   The words can be combined: #demo-closed-main.
  *   #skills            the skill browser (End Closer skills)
  *   #skills-set        the skill browser editing the End Closer set
@@ -57,7 +58,10 @@ function showDemoFilters() {
 
   for (const sparkId of skillSetSparkIds("end")) {
     if (ownerCount(sparkId, "inheritance") > 0) {
-      filters.inheritance.preferred.push({ sparkId, priority: 0 });
+      const listPosition = filters.inheritance.preferred.length;
+      const useSecondGroup = view.includes("two-groups") && listPosition % 2 === 1;
+      const priority = useSecondGroup ? 1 : 0;
+      filters.inheritance.preferred.push({ sparkId, priority });
     }
   }
   if (view.includes("characters")) {

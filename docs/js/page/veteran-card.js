@@ -115,7 +115,8 @@ function preferredSummary(preferred, preferredTotals) {
     }
     const matchCount = preferred.countByPriority[priority] || 0;
     const matchedStars = preferred.starsByPriority[priority] || 0;
-    parts.push(createElement("span", { class: matchCount ? null : "no-matches" },
+    const groupClass = matchCount ? "preferred-group" : "preferred-group no-matches";
+    parts.push(createElement("span", { class: groupClass },
       `P${priority} ${matchCount}/${listedCount} ★${matchedStars}`));
   });
   return createElement("div", {
