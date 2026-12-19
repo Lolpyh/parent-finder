@@ -7,6 +7,7 @@
  *   #demo-closed       the same with the filter panels closed
  *   #demo-main         the same with the cards showing main parent sparks
  *   #demo-characters   the same with a character chosen in "Include"
+ *   #demo-memo         the same with two memo tags chosen
  *   #demo-two-groups   the same with every other preferred skill at priority P1
  *   The words can be combined: #demo-closed-main.
  *   #skills            the skill browser (End Closer skills)
@@ -31,6 +32,8 @@ const POWER = 3;
 const END_CLOSER = 24;
 // A character for the "#demo-characters" view
 const SPECIAL_WEEK = 1001;
+// Memo tags for the "#demo-memo" view (memos in the fixture)
+const DEMO_MEMO_TAGS = ["cm21", "leo 26"];
 
 const view = location.hash.slice(1);
 
@@ -66,6 +69,9 @@ function showDemoFilters() {
   }
   if (view.includes("characters")) {
     filters.general.mainParentInclude.push(SPECIAL_WEEK);
+  }
+  if (view.includes("memo")) {
+    filters.general.memoTags.push(...DEMO_MEMO_TAGS);
   }
   if (view.includes("closed")) {
     state.view.filtersOpen = false;

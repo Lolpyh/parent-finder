@@ -8,7 +8,7 @@ import { buildDatabase } from "../docs/js/data/veteran-database.js";
 import { parseVeteranDump } from "../docs/js/data/veteran-parser.js";
 import { upgradeSavedFilters, upgradeSavedView } from "../docs/js/saving/saved-format-upgrade.js";
 import { filtersFromSaved, presetsFromSaved } from "../docs/js/saving/state.js";
-import { ANY_SPARK, createDefaultFilters, createRule } from "../docs/js/search/filters.js";
+import { ANY_SPARK, createDefaultFilters, createRule, memoTag } from "../docs/js/search/filters.js";
 import { searchVeterans } from "../docs/js/search/search.js";
 import { TEST_VETERAN_DUMP } from "./fixture.js";
 import { TestReport } from "./test-report.js";
@@ -207,6 +207,15 @@ function testGeneralCriteria() {
   filters = filtersByRankScore();
   filters.general.searchText = "gp";
   report.check("memo search", foundIds(filters), [1]);
+
+  filters = filtersByRankScore();
+  filters.general.memoTags = ["gp end"];
+  report.check("memo tag filter", foundIds(filters), [1]);
+  filters.general.memoTags = [""];
+  report.check("memo tag filter: no memo", foundIds(filters), [3, 2]);
+  filters.general.memoTags = ["gp end", ""];
+  report.check("memo tag filter: either tag", foundIds(filters), [3, 2, 1]);
+  report.check("memo tag ignores case and spaces", memoTag("  GP   End "), "gp end");
 
   filters = filtersByRankScore();
   filters.general.mainParentExclude = [1];

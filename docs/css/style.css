@@ -945,6 +945,41 @@ input.priority-box {
   padding: var(--space-tiny) var(--space-medium) var(--space-tiny) var(--space-extra-small);
 }
 
+.panel-subheading .hint-text {
+  margin-left: var(--space-small);
+}
+
+/* Memo filter: chosen memos as chips, like the character picker. */
+.memo-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+  align-items: center;
+}
+
+.chosen-memo {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-size-label);
+  color: var(--color-memo);
+  background: var(--color-panel-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--corner-chip);
+  padding: var(--space-tiny) var(--space-extra-small) var(--space-tiny) var(--space-medium);
+}
+
+.chosen-memo button {
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.memo-picker-add {
+  flex: 1;
+  min-width: 140px;
+}
+
 /* ------------------------------------------------------------ results toolbar */
 
 .results-heading {

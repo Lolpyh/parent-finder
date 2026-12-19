@@ -1,15 +1,19 @@
 /**
- * The "General criteria" panel: training scenario, favourite icon, minimums
- * and total star counts.
+ * The "General criteria" panel: training scenario, favourite icon, memo,
+ * minimums and total star counts.
  */
 
 import { collection } from "../data/collection.js";
 import { GAME_DATA } from "../data/generated/game-data.js";
 import { filtersChanged, redrawFilterPanels, redrawResults, saveIconNames, state } from "../saving/state.js";
+import { memoTag } from "../search/filters.js";
 import { createElement } from "../shared/dom.js";
 import { toggleInList } from "../shared/helpers.js";
 import { numberField, toggleChip } from "../widgets/controls.js";
 import { favouriteIconImage, favouriteIconNumber } from "../widgets/images.js";
+import { searchDropdown } from "../widgets/search-dropdown.js";
+
+const NO_MEMO_NAME = "No memo";
 
 export function generalCriteriaPanel() {
   const general = state.filters.general;
@@ -28,6 +32,10 @@ export function generalCriteriaPanel() {
         onclick: nameFavouriteIcons,
       }, "✎ name icons")),
     favouriteIconChips(general),
+
+    createElement("h3", { class: "panel-subheading" }, "In-game memo",
+      createElement("span", { class: "hint-text" }, "any of these")),
+    memoPicker(general),
 
     createElement("h3", { class: "panel-subheading" }, "Minimums"),
     createElement("div", { class: "two-columns" },
@@ -105,6 +113,85 @@ function favouriteIconChips(general) {
   }
 
   return createElement("div", { class: "chip-list favourite-icon-chips" }, iconValuesInUse(iconCounts).map(iconChip));
+}
+
+/**
+ * The memo tags of the loaded veterans, for the memo picker.
+ * @returns {Map<string, {name: string, count: number}>} tag -> shown name and veteran count.
+ *   The shown name is the memo as written on the first veteran with that tag.
+ */
+function memoTagsInUse() {
+  const tags = new Map();
+  for (const veteran of collection.database.veterans) {
+    const tag = memoTag(veteran.source.memo);
+    const existing = tags.get(tag);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      tags.set(tag, { name: memoTagName(tag, veteran.source.memo), count: 1 });
+    }
+  }
+  return tags;
+}
+
+/** What a memo tag is called on the page: the memo as written, or "No memo". */
+function memoTagName(tag, writtenMemo) {
+  if (tag === "") {
+    return NO_MEMO_NAME;
+  }
+  return writtenMemo.trim();
+}
+
+/** Memo tags for the search list: "No memo" first, the rest in name order (CM9 before CM10). */
+function memoDropdownItems(tagsInUse) {
+  const items = [];
+  for (const [tag, tagInfo] of tagsInUse) {
+    items.push({ id: tag, name: tagInfo.name, count: tagInfo.count });
+  }
+  function noMemoFirstThenByName(first, second) {
+    if (first.id === "") {
+      return -1;
+    }
+    if (second.id === "") {
+      return 1;
+    }
+    return first.name.localeCompare(second.name, undefined, { numeric: true, sensitivity: "base" });
+  }
+  return items.sort(noMemoFirstThenByName);
+}
+
+/** Chosen memo tags as removable chips, plus a search list to add more. */
+function memoPicker(general) {
+  const tagsInUse = memoTagsInUse();
+
+  function addTag(item) {
+    if (!general.memoTags.includes(item.id)) {
+      general.memoTags.push(item.id);
+    }
+    filtersChanged({ redrawPanels: true });
+  }
+
+  function chosenChip(tag) {
+    // A tag chosen earlier may be missing from a newer veteran file: show the tag itself.
+    const tagInfo = tagsInUse.get(tag);
+    const name = tagInfo ? tagInfo.name : tag;
+    function removeTag() {
+      toggleInList(general.memoTags, tag);
+      filtersChanged({ redrawPanels: true });
+    }
+    return createElement("span", { class: "chosen-memo" },
+      name,
+      createElement("button", { title: "Remove", onclick: removeTag }, "✕"));
+  }
+
+  return createElement("div", { class: "memo-picker" },
+    general.memoTags.map(chosenChip),
+    createElement("div", { class: "memo-picker-add" },
+      searchDropdown(memoDropdownItems(tagsInUse), {
+        placeholder: "+ Add memo",
+        isTaken: (tag) => general.memoTags.includes(tag),
+        onPick: addTag,
+      })));
 }
 
 /** Ask a name for each favourite icon in use. Cancel stops asking. */

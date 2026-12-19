@@ -51,6 +51,7 @@ export function createDefaultFilters() {
       searchText: "",
       scenarioIds: [],         // empty = any scenario
       favouriteIcons: [],      // icon values 0-14, or null for "no icon"; empty = any
+      memoTags: [],            // memo tags (see memoTag), "" for "no memo"; empty = any
       mainParentInclude: [],   // character ids the veteran must be one of
       mainParentExclude: [],   // character ids the veteran must not be (like your trainee)
       parentsInclude: [],      // at least one of the veteran's parents is one of these
@@ -164,6 +165,16 @@ function searchTextMatches(veteran, searchText) {
   return words.every((word) => veteran.searchText.includes(word));
 }
 
+/**
+ * The in-game memo as a filter tag. The whole memo is one tag, so players can
+ * make as many tags as they like in the game. Letter case and extra spaces are
+ * ignored: "Leo 26" and "leo  26" are the same tag. No memo gives "".
+ */
+export function memoTag(memo) {
+  const memoText = memo || "";
+  return memoText.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 /** Empty list = no restriction; otherwise the value must be in it. */
 function allowedByList(list, value) {
   return list.length === 0 || list.includes(value);
@@ -217,6 +228,9 @@ function generalCriteriaPass(veteran, general) {
     return false;
   }
   if (!allowedByList(general.favouriteIcons, source.favouriteIcon)) {
+    return false;
+  }
+  if (!allowedByList(general.memoTags, memoTag(source.memo))) {
     return false;
   }
   if (!charactersPass(veteran, general)) {
